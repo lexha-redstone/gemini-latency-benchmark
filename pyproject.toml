@@ -1,0 +1,27 @@
+[project]
+name = "gemini-benchmark"
+version = "0.1.0"
+description = "Performance benchmark for Gemini API and Vertex AI"
+requires-python = ">=3.10"
+dependencies = [
+    "google-genai",
+    "google-cloud-aiplatform", 
+    "google-auth",
+    "pandas",
+    "openpyxl",
+    "aiohttp",
+    "numpy",
+    "matplotlib",
+    "seaborn",
+    "tqdm",
+    "python-dotenv",
+    "tabulate",
+    "vertexai"
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest",
+    "black",
+    "ruff"
+] 
