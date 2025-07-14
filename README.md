@@ -13,10 +13,19 @@ This benchmark measures key performance metrics following industry standards:
 
 ## Supported Models
 
-Focused on the latest Gemini 2.5 series:
+Focused on the latest Gemini 2.5 series with thinking mode support:
+
+**Gemini API Models:**
 - **gemini-2.5-pro**: Most capable model with advanced reasoning
 - **gemini-2.5-flash**: Fast model with thinking capabilities  
 - **gemini-2.5-flash-lite-preview-06-17**: Lightweight preview model
+
+**Vertex AI Models:**
+- **gemini-2.5-pro**: Most capable model with advanced reasoning
+- **gemini-2.5-flash**: Fast model with thinking capabilities
+- **gemini-2.5-flash-lite-preview-06-17**: Lightweight preview model
+
+All models support thinking mode with configurable reasoning budgets.
 
 ## Features
 
@@ -43,10 +52,16 @@ Focused on the latest Gemini 2.5 series:
 uv sync
 ```
 
-2. Set up Google Cloud authentication (for Vertex AI):
+2. Create a `.env` file with your configuration:
+```bash
+cp .env.example .env
+# Edit .env with your API keys and project settings
+```
+
+3. Set up Google Cloud authentication (for Vertex AI):
 ```bash
 gcloud auth application-default login
-gcloud config set project vital-octagon-19612
+gcloud config set project YOUR_PROJECT_ID
 ```
 
 ## Usage
@@ -94,18 +109,17 @@ The benchmark will:
 
 ### Multi-Model Support
 
-The system now tests multiple models:
+The system tests Gemini 2.5 series models across both providers:
 
 **Gemini API Models:**
-- Gemini 1.5 Pro (`gemini-1.5-pro`)
-- Gemini 1.5 Flash (`gemini-1.5-flash`)
-- Gemini 1.0 Pro (`gemini-1.0-pro`)
+- Gemini 2.5 Pro (`gemini-2.5-pro`)
+- Gemini 2.5 Flash (`gemini-2.5-flash`)
+- Gemini 2.5 Flash Lite Preview (`gemini-2.5-flash-lite-preview-06-17`)
 
 **Vertex AI Models:**
-- Gemini 1.5 Pro (`gemini-1.5-pro`)
-- Gemini 1.5 Flash (`gemini-1.5-flash`)
-- Gemini 1.0 Pro (`gemini-1.0-pro`)
-- Gemini 1.5 Pro 002 (`gemini-1.5-pro-002`)
+- Gemini 2.5 Pro (`gemini-2.5-pro`) - Region: us-central1
+- Gemini 2.5 Flash (`gemini-2.5-flash`) - Region: us-central1
+- Gemini 2.5 Flash Lite Preview (`gemini-2.5-flash-lite-preview-06-17`) - Region: global
 
 ### Workload Configuration
 
@@ -130,13 +144,47 @@ This creates:
 
 ## Configuration
 
-The benchmark is pre-configured with:
+### Environment Variables (.env file)
 
-- **Project ID**: vital-octagon-19612
-- **Region**: us-central1
-- **API Key**: AIzaSyBwyPbwyszOoP1HT4pHE54LUpwfBxKo8Xw
-- **Temperature**: 0 (deterministic)
-- **Top-p**: 1.0
+Create a `.env` file with your configuration:
+
+```bash
+# API Keys
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Google Cloud Project Configuration  
+PROJECT_ID=your_project_id
+LOCATION=us-central1
+
+# Model Parameters (Artificial Analysis methodology)
+TEMPERATURE=0          # Deterministic for consistent results
+TOP_P=1.0
+
+# Benchmark Configuration
+CONCURRENT_REQUESTS=1,5,10    # Concurrency levels to test
+
+# Thinking Mode Configuration (Optional)
+THINKING_MODE_ENABLED=false
+THINKING_BUDGETS=4000,8000,16000,32000
+
+# AA Methodology Settings
+AA_WARMUP_REQUESTS=3   # Warmup requests before measurement
+AA_SAMPLE_SIZE=10      # Number of samples per test
+```
+
+### Model Regions
+
+- **gemini-2.5-pro**: us-central1
+- **gemini-2.5-flash**: us-central1  
+- **gemini-2.5-flash-lite-preview-06-17**: global
+
+### Thinking Mode Budgets
+
+- **none**: No thinking mode (baseline)
+- **low**: 4,000 tokens
+- **medium**: 8,000 tokens
+- **high**: 16,000 tokens
+- **max**: 32,000 tokens
 
 ## Project Structure
 
@@ -147,17 +195,20 @@ gemini-benchmark/
 │   ├── config.py                 # Configuration and workload definitions
 │   ├── base.py                   # Base classes and utilities
 │   ├── model_manager.py          # Multi-model management system
-│   ├── gemini_client.py          # Gemini API client
-│   ├── vertex_client.py          # Vertex AI client
+│   ├── client.py                 # Unified Google GenAI client
+│   ├── cli_utils.py              # CLI utilities and interface
 │   ├── prompt_generator.py       # Prompt generation for different sizes
 │   ├── analyzer.py               # Results analysis and reporting
 │   └── benchmark_runner.py       # Main benchmark coordination
-├── run_multi_model_benchmark.py  # Multi-model benchmark runner (recommended)
+├── benchmark.py                  # Unified CLI interface (recommended)
+├── run_multi_model_benchmark.py  # Multi-model benchmark runner
 ├── run_benchmark.py              # Interactive benchmark runner
 ├── run_gemini_only.py            # All Gemini models
 ├── run_vertex_only.py            # All Vertex models
 ├── visualize_results.py          # Results visualization
+├── test_thinking_mode.py         # Thinking mode testing
 ├── pyproject.toml                # Project dependencies
+├── .env                          # Environment configuration
 └── README.md
 ```
 
@@ -171,6 +222,58 @@ The benchmark generates:
 - `benchmark.log`: Execution logs
 - `plots/`: Visualization charts (when using visualize_results.py)
 
+## Vertex AI vs AI Studio Comparison
+
+This benchmark provides an **apples-to-apples comparison** between Google's two API endpoints for accessing identical Gemini 2.5 models:
+
+### What We're Comparing
+
+**Vertex AI** (Google Cloud):
+- Enterprise-grade API with enhanced security and compliance
+- Requires Google Cloud Project and authentication
+- Regional deployment with specific model endpoints
+- Part of Google Cloud infrastructure
+
+**AI Studio** (Gemini API):
+- Direct consumer/developer API from Google
+- Simple API key authentication
+- Streamlined access for rapid prototyping
+- Optimized for ease of use
+
+### Comparison Methodology
+
+**Identical Test Conditions:**
+- Same exact models: `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite-preview-06-17`
+- Same prompts from `performance-prompts.xlsx`
+- Same workload configurations (100, 1K, 10K, 100K tokens)
+- Same model parameters: Temperature=0, Top-P=1.0
+- Same concurrency levels: 1, 5, 10 parallel requests
+- Same thinking mode budgets when applicable
+
+**Performance Metrics Compared:**
+- **Time to First Token (TTFT)**: Latency from request to first response
+- **Output Speed**: Tokens generated per second after first token  
+- **Total Response Time**: End-to-end request completion time
+- **Thinking Performance**: Separate measurement of reasoning vs content generation
+- **Error Rates**: Request success/failure comparison
+- **Token Accuracy**: Input/output token counting precision
+
+**Statistical Analysis:**
+- Median values for central tendency
+- 95th percentile for tail latency
+- Error rate percentages
+- Sample sizes per test condition
+
+### Key Differences Measured
+
+1. **Network Latency**: Regional routing differences between providers
+2. **Infrastructure Performance**: Backend processing speed variations
+3. **Rate Limiting**: Different throttling behaviors under load
+4. **Reliability**: Comparative error rates and failure modes
+5. **Thinking Mode Efficiency**: Reasoning performance across endpoints
+
+This comparison helps determine which endpoint provides better performance for your specific use case while using identical underlying models.
+
 ## Methodology
 
 Based on [Artificial Analysis benchmarking methodology](https://artificialanalysis.ai/methodology/performance-benchmarking):
@@ -181,11 +284,12 @@ Based on [Artificial Analysis benchmarking methodology](https://artificialanalys
 4. **Concurrent Testing**: Evaluates performance under different load conditions
 5. **Statistical Analysis**: Reports median values and 95th percentiles
 6. **Streaming Measurement**: Accurately captures TTFT and output speed
+7. **Provider Isolation**: Each provider tested independently with identical conditions
 
 ## Example Output
 
 ```
-MULTI-MODEL BENCHMARK RESULTS
+VERTEX AI vs AI STUDIO BENCHMARK RESULTS
 ====================================================
 Generated: 2024-01-15 14:30:22
 Total tests run: 144
@@ -197,28 +301,30 @@ PERFORMANCE SUMMARY
 │ Provider    │ Workload      │ Median TTFT (s) │ Median Speed     │ P95 TTFT (s) │ Avg Output      │ Target Output    │ Samples │
 │             │               │                 │ (tok/s)          │              │ Tokens          │ Tokens           │         │
 ├─────────────┼───────────────┼─────────────────┼──────────────────┼──────────────┼─────────────────┼──────────────────┼─────────┤
-│ gemini      │ 100 tokens    │ 0.845          │ 42.3             │ 1.234        │ 298             │ 300              │ 9       │
-│ gemini      │ 1000 tokens   │ 1.123          │ 38.7             │ 1.567        │ 987             │ 1000             │ 9       │
-│ vertex      │ 100 tokens    │ 0.923          │ 39.1             │ 1.345        │ 295             │ 300              │ 9       │
-│ vertex      │ 1000 tokens   │ 1.234          │ 36.4             │ 1.678        │ 1015            │ 1000             │ 9       │
+│ AI Studio   │ 100 tokens    │ 0.845          │ 42.3             │ 1.234        │ 298             │ 300              │ 9       │
+│ AI Studio   │ 1000 tokens   │ 1.123          │ 38.7             │ 1.567        │ 987             │ 1000             │ 9       │
+│ Vertex AI   │ 100 tokens    │ 0.923          │ 39.1             │ 1.345        │ 295             │ 300              │ 9       │
+│ Vertex AI   │ 1000 tokens   │ 1.234          │ 36.4             │ 1.678        │ 1015            │ 1000             │ 9       │
 └─────────────┴───────────────┴─────────────────┴──────────────────┴──────────────┴─────────────────┴──────────────────┴─────────┘
 
-MODEL PERFORMANCE COMPARISON
-────────────────────────────────────
-gemini:gemini-1.5-pro:
-  Avg TTFT: 0.821s
-  Avg Speed: 45.2 tok/s
-  Tests: 48
+PROVIDER COMPARISON (Same Models, Different Endpoints)
+────────────────────────────────────────────────────
+AI Studio (Gemini API):
+  gemini-2.5-pro: TTFT 0.821s, Speed 45.2 tok/s, Tests: 48
+  gemini-2.5-flash: TTFT 0.654s, Speed 52.1 tok/s, Tests: 48
+  gemini-2.5-flash-lite: TTFT 0.543s, Speed 58.3 tok/s, Tests: 48
 
-gemini:gemini-1.5-flash:
-  Avg TTFT: 0.654s
-  Avg Speed: 52.1 tok/s
-  Tests: 48
+Vertex AI (Google Cloud):
+  gemini-2.5-pro: TTFT 0.943s, Speed 41.3 tok/s, Tests: 48
+  gemini-2.5-flash: TTFT 0.712s, Speed 49.8 tok/s, Tests: 48
+  gemini-2.5-flash-lite: TTFT 0.589s, Speed 55.1 tok/s, Tests: 48
 
-vertex:gemini-1.5-pro:
-  Avg TTFT: 0.943s
-  Avg Speed: 41.3 tok/s
-  Tests: 48
+THINKING MODE COMPARISON
+────────────────────────
+AI Studio vs Vertex AI (medium budget: 8,000 tokens):
+  AI Studio thinking latency: 2.1s avg
+  Vertex AI thinking latency: 2.3s avg
+  Thinking content quality: Identical (same models)
 ```
 
 ## Troubleshooting
