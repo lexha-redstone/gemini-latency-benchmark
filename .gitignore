@@ -9,3 +9,8 @@ __pycache__
 *.pywz
 *.pyzw
 *.log
+cli_calls.txt
+reference/*
+.DS_Store
+results/*
+plan.md

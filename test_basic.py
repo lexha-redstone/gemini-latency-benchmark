@@ -10,11 +10,11 @@ MODELS = [
     "claude-opus-4-7", 
     "gemini-3-flash-preview", "gemini-3.1-flash-lite", "claude-opus-4-6", "claude-sonnet-4-6"
 ] # 
-THINKING_LEVELS = ["minimal"] # "low", "medium", "high"
+THINKING_LEVELS = ["minimal",  "low", "medium", "high"] #
 LOCATIONS = ["global", "us", "eu"]
-TRIALS = 2 #10
-PAYLOAD_TYPES = ["1k"] # , "2k", "5k", "10k", "50k", "100k"
-CONCURRENCY = 1 #5 # Number of parallel requests to speed up testing
+TRIALS = 30
+PAYLOAD_TYPES = ["1k", "2k", "5k", "10k", "50k", "100k"] # 
+CONCURRENCY = 3 #5 # Number of parallel requests to speed up testing
 # ------------------
 
 async def main():

@@ -7,7 +7,13 @@ import os
 from datetime import datetime, timedelta
 
 # --- PARAMETERS ---
-# ... (rest of parameters)
+MODELS = ["gemini-3.5-flash", "claude-opus-4-7"]
+THINKING_LEVEL = "medium"
+LOCATIONS = ["global", "us"]
+PAYLOAD_TYPES = ["1k", "10k", "100k"]
+ENDURANCE_DURATION_MINS = 1
+ENDURANCE_INTERVAL_SEC = 30
+QPS_STEPS = [1, 2, 5]
 # ------------------
 
 async def run_endurance_test(core, run_dir):
